@@ -1,6 +1,8 @@
 import http, { IncomingHttpHeaders } from "node:http";
 import { PrepareRequestFunctionOpts, PrepareRequestFunctionResult } from "proxy-chain";
 
+const EXTERNAL_CONNECTION_BEARER_TOKEN = "connect";
+
 // Headers that are hop-by-hop and should not be forwarded RFC 2616, Section 13.5.1
 export const hopByHopHeaders = new Set([
   "connection",
@@ -32,6 +34,7 @@ export const PassthroughServer = http.createServer((clientReq, clientRes) => {
   proxyHeaders["x-forwarded-for"] = clientReq.socket.remoteAddress || "";
   proxyHeaders["x-forwarded-proto"] = "http";
   proxyHeaders["x-forwarded-host"] = clientReq.headers.host || "";
+  proxyHeaders["authorization"] = `Bearer ${EXTERNAL_CONNECTION_BEARER_TOKEN}`;
 
   const proxyReq = http.request(
     {
@@ -91,7 +94,10 @@ export const makePassthrough = function ({
           port,
           method: request.method,
           path: request.url,
-          headers: request.headers,
+          headers: {
+            ...request.headers,
+            authorization: `Bearer ${EXTERNAL_CONNECTION_BEARER_TOKEN}`,
+          },
         },
         (res) => resolve([null, res]),
       );
