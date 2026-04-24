@@ -158,9 +158,25 @@ export class CDPService extends EventEmitter {
       userDataDir: env.CHROME_USER_DATA_DIR || path.join(os.tmpdir(), "steel-chrome"),
       timezone: coldStartTimezone,
       userPreferences: {
+        browser: {
+          show_home_button: true,
+        },
+        homepage: "https://search.brave.com/",
+        homepage_is_newtabpage: true,
         plugins: {
           always_open_pdf_externally: true,
           plugins_disabled: ["Chrome PDF Viewer"],
+        },
+        session: {
+          restore_on_startup: 4,
+          startup_urls: ["https://search.brave.com/"],
+        },
+        default_search_provider: {
+          enabled: true,
+          name: "Brave Search",
+          keyword: "search.brave.com",
+          search_url: "https://search.brave.com/search?q={searchTerms}",
+          suggest_url: "https://search.brave.com/api/suggest?q={searchTerms}",
         },
       },
       deviceConfig: { device: "desktop" },
